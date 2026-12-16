@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { connectSmartPuzzle, debugKeyboardConnect } from "cubing/bluetooth";
 import "cubing/twisty";
-import { normalizeMove } from "./spike";
+import { compareMoveSequence, normalizeMove } from "./spike";
 import "./style.css";
 
 type LogEntry = { at: string; type: string; message: string; detail?: string };
@@ -21,6 +21,8 @@ function App() {
   const [orientation, setOrientation] = React.useState("Not exposed");
   const [pattern, setPattern] = React.useState("Not tested");
   const [battery, setBattery] = React.useState("Not exposed");
+  const [expectedSequence, setExpectedSequence] = React.useState("");
+  const [sequenceResult, setSequenceResult] = React.useState("Not checked");
   const playerRef = React.useRef<HTMLElement | null>(null);
   const puzzleRef = React.useRef<Puzzle | null>(null);
   const log = React.useCallback((type: string, message: string, detail?: string) => setLogs(x => [{at: now(), type, message, detail}, ...x].slice(0, 200)), []);
@@ -33,6 +35,13 @@ function App() {
     try { p?.disconnect?.(); } catch (e) { log("disconnect-error", "Disconnect failed", errorText(e)); }
     puzzleRef.current = null; setStatus("Disconnected"); setDeviceName("Not available"); log("connection", "Disconnected");
   }, [log]);
+
+  const checkSequence = () => {
+    const expected = expectedSequence.trim().split(/\s+/).filter(Boolean);
+    const result = compareMoveSequence(expected, moves);
+    setSequenceResult(result.passed ? "PASS — sequence matches" : `FAIL — mismatch at move ${result.mismatchIndex + 1}`);
+    log("sequence-check", result.passed ? "Expected sequence matches received moves" : "Expected sequence does not match", `Expected: ${result.expected.join(" ")}\nReceived: ${result.received.join(" ")}`);
+  };
 
   const connect = async () => {
     if (!navigator.bluetooth) { setStatus("Error"); log("environment-error", "Web Bluetooth is unavailable"); return; }
@@ -67,6 +76,7 @@ function App() {
     <section><h2>Runtime</h2><dl><dt>App/runtime</dt><dd>{window.__TAURI_INTERNALS__ ? "Tauri" : "Browser"}</dd><dt>User agent</dt><dd>{navigator.userAgent}</dd><dt>navigator.bluetooth</dt><dd>{navigator.bluetooth ? "yes" : "no"}</dd><dt>Secure context</dt><dd>{window.isSecureContext ? "yes" : "no"}</dd></dl></section>
     <section><h2>Connection</h2><p>Status: <strong>{status}</strong></p><p>Device: {deviceName}</p><button onClick={connect} disabled={status === "Scanning" || status === "Connecting" || status === "Connected"}>Connect</button> <button onClick={connectKeyboard} disabled={status === "Scanning" || status === "Connecting" || status === "Connected"}>Keyboard simulation</button> <button onClick={disconnect} disabled={status !== "Connected"}>Disconnect</button><p className="hint">Simulation dùng public debug API của cubing.js; không kiểm thử Bluetooth hoặc GAN compatibility.</p></section>
     <section><h2>Cube display</h2><div className="cube-display"><twisty-player ref={(node: HTMLElement | null) => { playerRef.current = node; }} visualization="3D" control-panel="none" background="none" experimental-setup-alg=""></twisty-player></div><p className="sequence">{moves.length ? moves.join(" ") : "No moves received yet."}</p></section>
+    <section><h2>Move sequence check</h2><p className="hint">Enter the expected sequence, then use keyboard simulation or the connected cube and compare the received events.</p><input className="sequence-input" value={expectedSequence} onChange={e => setExpectedSequence(e.target.value)} placeholder="R U R' U'"/><button onClick={checkSequence} disabled={!expectedSequence.trim()}>Check received sequence</button><p><strong>{sequenceResult}</strong></p></section>
     <section><h2>Live telemetry</h2><dl><dt>Total decoded moves</dt><dd>{moves.length}</dd><dt>Latest move</dt><dd>{latestMove}</dd><dt>Latest timestamp</dt><dd>{latestAt}</dd><dt>Orientation</dt><dd className="value">{orientation}</dd><dt>Cube pattern/state</dt><dd className="value">{pattern}</dd><dt>Battery</dt><dd>{battery}</dd></dl></section>
     <section><h2>Event log</h2><div className="log">{logs.length === 0 ? <p>No events yet.</p> : logs.map((x, i) => <details key={i}><summary>{x.at} · {x.type} · {x.message}</summary>{x.detail && <pre>{x.detail}</pre>}</details>)}</div></section>
     <footer>Hardware validation is pending. This screen does not claim GAN iCarry 4 compatibility.</footer>
