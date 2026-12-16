@@ -1,6 +1,6 @@
 # GAN iCarry 4 BLE Spike Report
 
-Status: **INCONCLUSIVE — hardware test not completed**
+Status: **FAIL — cubing.js path blocked; investigate native BLE**
 
 This report is intentionally a template. No compatibility claim is made until the physical cube is tested in both development and packaged Windows builds.
 
@@ -10,12 +10,13 @@ This report is intentionally a template. No compatibility claim is made until th
 - Tauri version: `2.x (package manifest)`
 - WebView2 runtime: `NOT TESTED`
 - cubing.js version: `0.66.1` (package manifest)
-- Device name: `NOT TESTED`
-- Web Bluetooth: `NOT TESTED`
+- Device name: `GANiC4_C832`
+- Web Bluetooth: `AVAILABLE; device was discoverable`
 
 ## Results
 
-- Connection/API errors: `NOT TESTED`
+- Connection/API errors observed: `NotFoundError: No Services matching UUID 0000fff0-0000-1000-8000-00805f9b34fb found in Device.` Also observed GATT disconnect during service retrieval.
+- Interpretation: the public cubing.js GAN driver requested its expected FFF0 service, but this device did not expose it. This is evidence of protocol/service incompatibility, not proof that a native decoder is possible.
 - Move sequence and received events: `NOT TESTED`
 - State/pattern: `NOT TESTED`
 - Orientation: `NOT TESTED`
@@ -28,7 +29,7 @@ This report is intentionally a template. No compatibility claim is made until th
 - Keyboard simulation via cubing.js public `debugKeyboardConnect()`: **PASS**
 - 3D display via public `cubing/twisty`: **PASS**
 - Move adapter automated tests: **PASS**
-- GAN iCarry 4 Bluetooth connection and decoded moves: `NOT TESTED`
+- GAN iCarry 4 Bluetooth connection and decoded moves: `BLOCKED at GATT service discovery`
 
 ## Procedure
 
@@ -40,4 +41,4 @@ This report is intentionally a template. No compatibility claim is made until th
 
 ## Recommendation
 
-Pending hardware evidence. Do not choose cubing.js or native Rust BLE based on connection alone.
+Public cubing.js path is blocked for the observed device because the expected FFF0 service is absent. Investigate native BLE GATT enumeration next; do not invent packet fields or claim move support until raw services and payloads are understood.
