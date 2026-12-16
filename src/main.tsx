@@ -29,7 +29,9 @@ function App() {
   const log = React.useCallback((type: string, message: string, detail?: string) => setLogs(x => [{at: now(), type, message, detail}, ...x].slice(0, 200)), []);
   const animateMove = (move: string) => {
     const player = playerRef.current as (HTMLElement & { experimentalAddMove?: (move: string, options?: { cancel?: boolean }) => void }) | null;
-    player?.experimentalAddMove?.(move, { cancel: true });
+    // Keep every physical move as a separate animation frame. Cancelling here
+    // makes rapid keyboard input look like jumps instead of a smooth stream.
+    player?.experimentalAddMove?.(move, { cancel: false });
   };
 
   const disconnect = React.useCallback(() => {
