@@ -3,7 +3,27 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc && vite build", "test": "vitest run", "tauri": "tauri" },
-  "dependencies": { "@tauri-apps/api": "^2.9.0", "cubing": "^0.66.1", "react": "^19.0.0", "react-dom": "^19.0.0" },
-  "devDependencies": { "@tauri-apps/cli": "^2.9.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "@vitejs/plugin-react": "^4.4.1", "typescript": "^5.7.3", "vite": "^6.0.5", "vitest": "^2.1.8" }
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.9.0",
+    "@types/three": "^0.187.0",
+    "cubing": "^0.66.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
 }
