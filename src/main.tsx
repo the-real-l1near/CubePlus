@@ -23,7 +23,7 @@ function App() {
   const [battery, setBattery] = React.useState("Not exposed");
   const [expectedSequence, setExpectedSequence] = React.useState("");
   const [sequenceResult, setSequenceResult] = React.useState("Not checked");
-  const [tempo, setTempo] = React.useState(1);
+  const [tempo, setTempo] = React.useState(4);
   const playerRef = React.useRef<HTMLElement | null>(null);
   const puzzleRef = React.useRef<Puzzle | null>(null);
   const log = React.useCallback((type: string, message: string, detail?: string) => setLogs(x => [{at: now(), type, message, detail}, ...x].slice(0, 200)), []);
