@@ -27,9 +27,10 @@ function App() {
   const playerRef = React.useRef<HTMLElement | null>(null);
   const puzzleRef = React.useRef<Puzzle | null>(null);
   const log = React.useCallback((type: string, message: string, detail?: string) => setLogs(x => [{at: now(), type, message, detail}, ...x].slice(0, 200)), []);
-  React.useEffect(() => {
-    playerRef.current?.setAttribute("alg", moves.join(" "));
-  }, [moves]);
+  const animateMove = (move: string) => {
+    const player = playerRef.current as (HTMLElement & { experimentalAddMove?: (move: string, options?: { cancel?: boolean }) => void }) | null;
+    player?.experimentalAddMove?.(move, { cancel: true });
+  };
 
   const disconnect = React.useCallback(() => {
     const p = puzzleRef.current as (Puzzle & { disconnect?: () => void }) | null;
@@ -61,7 +62,7 @@ function App() {
       const p = puzzle as Puzzle & { name?: (() => string | undefined) | string; addOrientationListener?: (f: (e: unknown) => void) => void; getPattern?: () => Promise<unknown>; getBattery?: () => Promise<number> };
       const reportedName = typeof p.name === "function" ? p.name() : p.name;
       setDeviceName(reportedName ?? "GAN device (name not exposed)"); log("connection", "Connected", reportedName);
-      puzzle.addAlgLeafListener((event: { latestAlgLeaf: unknown }) => { const move = normalizeMove(event.latestAlgLeaf); const at = now(); setMoves(x => [...x, move]); setLatestMove(move); setLatestAt(at); log("move", move); });
+      puzzle.addAlgLeafListener((event: { latestAlgLeaf: unknown }) => { const move = normalizeMove(event.latestAlgLeaf); animateMove(move); const at = now(); setMoves(x => [...x, move]); setLatestMove(move); setLatestAt(at); log("move", move); });
       if (p.addOrientationListener) { setOrientation("Available"); p.addOrientationListener(e => { setOrientation(JSON.stringify(e)); log("orientation", "Orientation updated"); }); }
       if (p.getPattern) { try { const value = await p.getPattern(); setPattern(JSON.stringify(value)); log("state", "Pattern retrieved"); } catch (e) { setPattern("Error"); log("state-error", "Pattern retrieval failed", errorText(e)); } }
       if (p.getBattery) { try { setBattery(`${await p.getBattery()}%`); } catch { setBattery("Error"); } }
@@ -74,7 +75,7 @@ function App() {
       const puzzle = await debugKeyboardConnect(window);
       puzzleRef.current = puzzle as unknown as Puzzle; setStatus("Connected"); setDeviceName("cubing.js KeyboardPuzzle (simulation)");
       log("simulation", "Connected; use standard cube keys to emit moves");
-      puzzle.addAlgLeafListener((event: { latestAlgLeaf: unknown }) => { const move = normalizeMove(event.latestAlgLeaf); const at = now(); setMoves(x => [...x, move]); setLatestMove(move); setLatestAt(at); log("move", move); });
+      puzzle.addAlgLeafListener((event: { latestAlgLeaf: unknown }) => { const move = normalizeMove(event.latestAlgLeaf); animateMove(move); const at = now(); setMoves(x => [...x, move]); setLatestMove(move); setLatestAt(at); log("move", move); });
       setOrientation("Not exposed by KeyboardPuzzle");
       try { setPattern(JSON.stringify(await puzzle.getPattern())); log("state", "Simulation pattern retrieved"); } catch (e) { log("state-error", "Simulation pattern failed", errorText(e)); }
     } catch (e) { setStatus("Error"); log("simulation-error", "Keyboard simulation failed", errorText(e)); }
