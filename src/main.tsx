@@ -24,6 +24,7 @@ function App() {
   const [expectedSequence, setExpectedSequence] = React.useState("");
   const [sequenceResult, setSequenceResult] = React.useState("Not checked");
   const [tempo, setTempo] = React.useState(4);
+  const [model, setModel] = React.useState<"cubing" | "speedcube">("speedcube");
   const playerRef = React.useRef<HTMLElement | null>(null);
   const puzzleRef = React.useRef<Puzzle | null>(null);
   const log = React.useCallback((type: string, message: string, detail?: string) => setLogs(x => [{at: now(), type, message, detail}, ...x].slice(0, 200)), []);
@@ -33,6 +34,13 @@ function App() {
     // makes rapid keyboard input look like jumps instead of a smooth stream.
     player?.experimentalAddMove?.(move, { cancel: false });
   };
+  React.useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    player.setAttribute("experimental-facelet-scale", model === "speedcube" ? "0.94" : "0.86");
+    player.setAttribute("camera-distance", model === "speedcube" ? "6" : "8");
+    player.classList.toggle("speedcube-model", model === "speedcube");
+  }, [model]);
 
   const disconnect = React.useCallback(() => {
     const p = puzzleRef.current as (Puzzle & { disconnect?: () => void }) | null;
@@ -86,7 +94,7 @@ function App() {
   return <main><h1>GAN iCarry 4 — BLE Compatibility Spike</h1>
     <section><h2>Runtime</h2><dl><dt>App/runtime</dt><dd>{window.__TAURI_INTERNALS__ ? "Tauri" : "Browser"}</dd><dt>User agent</dt><dd>{navigator.userAgent}</dd><dt>navigator.bluetooth</dt><dd>{navigator.bluetooth ? "yes" : "no"}</dd><dt>Secure context</dt><dd>{window.isSecureContext ? "yes" : "no"}</dd></dl></section>
     <section><h2>Connection</h2><p>Status: <strong>{status}</strong></p><p>Device: {deviceName}</p><button onClick={connect} disabled={status === "Scanning" || status === "Connecting" || status === "Connected"}>Connect</button> <button onClick={connectKeyboard} disabled={status === "Scanning" || status === "Connecting" || status === "Connected"}>Keyboard simulation</button> <button onClick={disconnect} disabled={status !== "Connected"}>Disconnect</button><p className="hint">Simulation dùng public debug API của cubing.js; không kiểm thử Bluetooth hoặc GAN compatibility.</p></section>
-    <section><h2>Cube display</h2><div className="cube-display"><twisty-player ref={(node: HTMLElement | null) => { playerRef.current = node; }} visualization="3D" control-panel="none" background="none" tempo-scale={String(tempo)} experimental-setup-alg=""></twisty-player></div><div className="player-controls"><button onClick={() => playerAction("start")}>Start</button><button onClick={() => playerAction("play")} disabled={!moves.length}>Play</button><button onClick={() => playerAction("pause")}>Pause</button><button onClick={() => playerAction("end")} disabled={!moves.length}>End</button><label>Speed <select value={tempo} onChange={e => setTempo(Number(e.target.value))}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label></div><p className="sequence">{moves.length ? moves.join(" ") : "No moves received yet."}</p></section>
+    <section><h2>Cube display</h2><div className="cube-display"><twisty-player ref={(node: HTMLElement | null) => { playerRef.current = node; }} visualization="3D" control-panel="none" background="none" tempo-scale={String(tempo)} experimental-setup-alg=""></twisty-player></div><div className="player-controls"><label>Model <select value={model} onChange={e => setModel(e.target.value as "cubing" | "speedcube")}><option value="speedcube">Speedcube preset</option><option value="cubing">cubing.js geometry</option></select></label><button onClick={() => playerAction("start")}>Start</button><button onClick={() => playerAction("play")} disabled={!moves.length}>Play</button><button onClick={() => playerAction("pause")}>Pause</button><button onClick={() => playerAction("end")} disabled={!moves.length}>End</button><label>Speed <select value={tempo} onChange={e => setTempo(Number(e.target.value))}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label></div><p className="hint">Speedcube preset là tinh chỉnh hiển thị; geometry bo cong thật sẽ cần renderer riêng.</p><p className="sequence">{moves.length ? moves.join(" ") : "No moves received yet."}</p></section>
     <section><h2>Move sequence check</h2><p className="hint">Enter the expected sequence, then use keyboard simulation or the connected cube and compare the received events.</p><input className="sequence-input" value={expectedSequence} onChange={e => setExpectedSequence(e.target.value)} placeholder="R U R' U'"/><button onClick={checkSequence} disabled={!expectedSequence.trim()}>Check received sequence</button><p><strong>{sequenceResult}</strong></p></section>
     <section><h2>Live telemetry</h2><dl><dt>Total decoded moves</dt><dd>{moves.length}</dd><dt>Latest move</dt><dd>{latestMove}</dd><dt>Latest timestamp</dt><dd>{latestAt}</dd><dt>Orientation</dt><dd className="value">{orientation}</dd><dt>Cube pattern/state</dt><dd className="value">{pattern}</dd><dt>Battery</dt><dd>{battery}</dd></dl></section>
     <section><h2>Event log</h2><div className="log">{logs.length === 0 ? <p>No events yet.</p> : logs.map((x, i) => <details key={i}><summary>{x.at} · {x.type} · {x.message}</summary>{x.detail && <pre>{x.detail}</pre>}</details>)}</div></section>
